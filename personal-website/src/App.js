@@ -1,24 +1,78 @@
-import React, { useEffect } from 'react';  // Import React here
+import React, { useEffect, useRef } from 'react';
 import './App.css';
-import { LinkedInLink, GitHubLink, AppStore, LinkButton } from "./Components/Links";
-import { analytics } from "./firebaseConfig"
-import { logEvent } from "firebase/analytics"
-import { LinkType } from './Components/Links.js';
+import Header from './components/Header';
+import ChatThread from './components/ChatThread';
+import Composer from './components/Composer';
+import ErrorNotice from './components/ErrorNotice';
+import OfflineCard from './components/OfflineCard';
+import useChat from './hooks/useChat';
+import { track } from './firebaseConfig';
+
+// iOS Safari doesn't shrink the page for the keyboard, so size the app to what is actually visible.
+function useVisibleViewport() {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+    const root = document.documentElement;
+    const sync = () => {
+      if (Math.abs(viewport.scale - 1) > 0.01) return; // pinch-zoomed
+      root.style.setProperty('--app-height', `${viewport.height}px`);
+      root.style.setProperty('--app-top', `${viewport.offsetTop}px`);
+    };
+    sync();
+    viewport.addEventListener('resize', sync);
+    viewport.addEventListener('scroll', sync);
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      viewport.removeEventListener('scroll', sync);
+    };
+  }, []);
+}
 
 function App() {
-useEffect(() => {
-  logEvent(analytics, "page_view", { page: "home"})
-}, [])
+  const { messages, status, error, secondsLeft, send, stop, retry, reset } = useChat();
+  const inputRef = useRef(null);
+  useVisibleViewport();
+
+  useEffect(() => {
+    track('page_view', { page: 'home' });
+  }, []);
+
+  const handleReset = () => {
+    reset();
+    inputRef.current?.focus();
+  };
 
   return (
-    <div className="App">
-      <header className="App-header">
-        <div className="link-container">
-        <LinkButton linkType={ LinkType.linkedin } />
-        <LinkButton linkType={ LinkType.github } />
-        <LinkButton linkType={ LinkType.appStore } /> 
-        </div>
-      </header>
+    <div className="app">
+      <Header />
+      <ChatThread
+        messages={messages}
+        status={status}
+        onPick={(prompt) => send(prompt, { suggested: true })}
+        onReset={handleReset}
+      />
+      <div className="bottom">
+        {status === 'offline' ? (
+          <OfflineCard onRetry={retry} />
+        ) : (
+          <>
+            {(status === 'limited' || (status === 'error' && error)) && (
+              <ErrorNotice error={error} limited={status === 'limited'} secondsLeft={secondsLeft} onRetry={retry} />
+            )}
+            <Composer
+              busy={status === 'waiting' || status === 'streaming'}
+              limited={status === 'limited'}
+              onSend={send}
+              onStop={stop}
+              inputRef={inputRef}
+            />
+          </>
+        )}
+        <footer>
+          Answers come from an AI running on Noah's own Mac mini and can be wrong. Nothing you type is stored.
+        </footer>
+      </div>
     </div>
   );
 }
