@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app"
-import { getAnalytics } from "firebase/analytics"
+import { getAnalytics, logEvent } from "firebase/analytics"
 
 const firebaseConfig = {
   apiKey: "AIzaSyD1l1TDThVvw0Jg2C3PNdHnkG22b3HeA6I",
@@ -15,4 +15,7 @@ const app = initializeApp(firebaseConfig);
 
 const analytics = getAnalytics(app);
 
-export { analytics };
+// Never pass message text here: the footer promises visitors nothing they type is stored.
+const track = (name, params) => logEvent(analytics, name, params);
+
+export { analytics, track };
