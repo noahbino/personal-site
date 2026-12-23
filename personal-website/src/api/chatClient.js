@@ -14,6 +14,17 @@ export class ChatError extends Error {
   }
 }
 
+/** True while Noah is using the Mac's model himself. Never throws: this only drives a notice. */
+export async function fetchOwnerActive() {
+  if (!isConfigured()) return false;
+  try {
+    const response = await fetch(`${API_URL}/health`, { cache: 'no-store' });
+    return response.ok && (await response.json()).owner_active === true;
+  } catch {
+    return false;
+  }
+}
+
 const kindForStatus = (status) => {
   if (status === 429) return 'rate_limited';
   if (status === 503) return 'busy';

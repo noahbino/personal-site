@@ -1,9 +1,11 @@
 import React from "react";
 import { track } from "../firebaseConfig";
+import ustadiumLogo from "../assets/ustadium.svg";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/in/noahiarrobino/"
 export const GITHUB_URL = "https://github.com/noahbino"
 export const APPSTORE_URL = "https://apps.apple.com/vn/developer/noah-iarrobino/id1262164232"
+export const USTADIUM_URL = "https://ustadium.com"
 
 const LinkedInIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -24,6 +26,8 @@ const AppStoreIcon = (
   </svg>
 )
 
+const UstadiumIcon = <img src={ustadiumLogo} alt="" />
+
 // `name` is what analytics has always recorded; `label` is what people see.
 export const LinkType = {
   linkedin: {
@@ -43,6 +47,12 @@ export const LinkType = {
     link: APPSTORE_URL,
     name: "AppStore",
     label: "App Store"
+  },
+  ustadium: {
+    icon: UstadiumIcon,
+    link: USTADIUM_URL,
+    name: "uSTADIUM",
+    label: "uSTADIUM"
   }
 }
 
