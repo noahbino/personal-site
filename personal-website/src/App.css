@@ -96,6 +96,12 @@ button:disabled {
   height: 22px;
 }
 
+/* The shield is detailed, so it needs a little more room than the glyphs. */
+.link img {
+  width: 28px;
+  height: 28px;
+}
+
 .link:hover {
   background: var(--surface);
 }
@@ -411,6 +417,16 @@ footer {
   line-height: 1.4;
   text-align: center;
   color: var(--muted);
+}
+
+.owner-active {
+  margin: 0;
+  color: var(--accent);
+  text-wrap: balance;
+}
+
+.owner-active:not(:empty) {
+  margin-bottom: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

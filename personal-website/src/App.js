@@ -6,6 +6,7 @@ import Composer from './components/Composer';
 import ErrorNotice from './components/ErrorNotice';
 import OfflineCard from './components/OfflineCard';
 import useChat from './hooks/useChat';
+import useOwnerActive from './hooks/useOwnerActive';
 import { track } from './firebaseConfig';
 
 // iOS Safari doesn't shrink the page for the keyboard, so size the app to what is actually visible.
@@ -31,6 +32,7 @@ function useVisibleViewport() {
 
 function App() {
   const { messages, status, error, secondsLeft, send, stop, retry, reset } = useChat();
+  const ownerActive = useOwnerActive();
   const inputRef = useRef(null);
   useVisibleViewport();
 
@@ -70,6 +72,9 @@ function App() {
           </>
         )}
         <footer>
+          <p className="owner-active" role="status">
+            {ownerActive && status !== 'offline' && 'Noah is using the Mac mini right now, so answers may take a while.'}
+          </p>
           Answers come from an AI running on Noah's own Mac mini and can be wrong. Nothing you type is stored.
         </footer>
       </div>
